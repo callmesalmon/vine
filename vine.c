@@ -248,7 +248,8 @@ struct editorTheme T;
  * The characters for single and multi line comments must be exactly two
  * and must be provided as well (see the C language for example).
  *
- * The default syntax highlighted languages are: C, Python, Go, Rust
+ * The default syntax highlighted languages are: C, Python, Go, Rust and
+ * Shellscript.
  */
 
 char *C_HL_extensions[] = { ".c", ".h", ".cpp", ".hpp",
