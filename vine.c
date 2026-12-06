@@ -1119,11 +1119,11 @@ void editorDrawRows(struct abuf *ab) {
     for (y = 0; y < E.screenrows; y++) {
         char bg[16];
         snprintf(bg, 16, "\x1b[%dm", T.hl_bg);
-        abAppend(ab, bg, 5);
+        abAppend(ab, bg, strlen(bg));
 
         char fg[16];
         snprintf(fg, 16, "\x1b[%dm", T.hl_lnum);
-        abAppend(ab, fg, 5);
+        abAppend(ab, fg, strlen(fg));
 
         int filerow = y + E.rowoff;
         if (filerow >= E.numrows) {
@@ -1260,11 +1260,11 @@ void editorDrawMessageBar(struct abuf *ab) {
         
     char bg[16];
     snprintf(bg, 16, "\x1b[%dm", T.hl_bg);
-    abAppend(ab, bg, 5);
+    abAppend(ab, bg, strlen(bg));
 
     char fg[16];
     snprintf(fg, 16, "\x1b[%dm", T.hl_nil);
-    abAppend(ab, fg, 5);
+    abAppend(ab, fg, strlen(fg));
 
     int msglen = strlen(E.statusmsg);
     if (msglen > E.screencols) msglen = E.screencols;
