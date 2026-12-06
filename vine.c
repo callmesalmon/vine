@@ -90,7 +90,8 @@ enum editorHighlight {
     HL_KEYWORD2,
     HL_STRING,
     HL_NUMBER,
-    HL_MATCH
+    HL_MATCH,
+    HL_TODO
 };
 
 #define HL_HIGHLIGHT_NUMBERS (1<<0)
@@ -561,6 +562,14 @@ void editorUpdateSyntax(erow *row) {
         if (scs_len && !in_string && !in_comment) {
             if (!strncmp(&row->render[i], scs, scs_len)) {
                 memset(&row->hl[i], HL_COMMENT, row->rsize - i);
+
+                // Look for TODO inside the comment.
+                for (int j = i; j <= row->rsize - 4; j++) {
+                    if (strncmp(&row->render[j], "TODO", 4) == 0) {
+                        memset(&row->hl[j], HL_TODO, 4);
+                    }
+                }
+
                 break;
             }
         }
@@ -568,6 +577,13 @@ void editorUpdateSyntax(erow *row) {
         if (mcs_len && mce_len && !in_string) {
             if (in_comment) {
                 row->hl[i] = HL_MLCOMMENT;
+
+                if (!strncmp(&row->render[i], "TODO", 4)) {
+                    memset(&row->hl[i], HL_TODO, 4);
+                    i += 4;
+                    continue;
+                }
+
                 if (!strncmp(&row->render[i], mce, mce_len)) {
                     memset(&row->hl[i], HL_MLCOMMENT, mce_len);
                     i          += mce_len;
@@ -659,6 +675,7 @@ int editorSyntaxToColour(int hl) {
     case HL_STRING:    return T.hl_str;
     case HL_NUMBER:    return T.hl_num;
     case HL_MATCH:     return T.hl_find;
+    case HL_TODO:
     default:           return T.hl_nil;
     }
 }
@@ -1138,37 +1155,44 @@ void editorDrawRows(struct abuf *ab) {
       int j;
       for (j = 0; j < len; j++) {
         if (iscntrl(c[j])) {
-          char fg[16];
-          snprintf(fg, 16, "\x1b[%dm", T.hl_nil);
-          abAppend(ab, fg, 5);
+            char fg[16];
+            snprintf(fg, sizeof(fg), "\x1b[%dm", T.hl_nil);
+            abAppend(ab, fg, strlen(fg));
 
-          char sym = (c[j] <= 26) ? '@' + c[j] : '?';
-          abAppend(ab, "\x1b[7m", 4);
-          abAppend(ab, &sym, 1);
-          abAppend(ab, "\x1b[m", 3);
-       if (current_color != -1) {
-            char buf[16];
-            int clen = snprintf(buf, sizeof(buf), "\x1b[%dm", current_color);
-            abAppend(ab, buf, clen);
-          }
-        /*} else if (hl[j] == HL_NORMAL) {
-          if (current_color != -1) {
-            abAppend(ab, "\x1b[37m", 5);
+            char sym = (c[j] <= 26) ? '@' + c[j] : '?';
+
+            abAppend(ab, "\x1b[7m", 4);
+            abAppend(ab, &sym, 1);
+            abAppend(ab, "\x1b[m", 3);
+
             current_color = -1;
-          }
-          abAppend(ab, &c[j], 1);*/
         } else {
-          int color = editorSyntaxToColour(hl[j]);
-          if (color != current_color) {
-            current_color = color;
-            char buf[16];
-            int clen = snprintf(buf, sizeof(buf), "\x1b[%dm", color);
-            abAppend(ab, buf, clen);
-          }
-          abAppend(ab, &c[j], 1);
+            int color = editorSyntaxToColour(hl[j]);
+
+            if (hl[j] == HL_TODO) {
+                char todo_fmt[32];
+                int todo_len = snprintf(todo_fmt, sizeof(todo_fmt),
+                                        "\x1b[%d;%dm", BLACK, BG_YELLOW);
+                abAppend(ab, todo_fmt, todo_len);
+            } else {
+                if (color != current_color || hl[j - 1] == HL_TODO) {
+                    char buf[32];
+
+                    int clen = snprintf(buf, sizeof(buf),
+                                        "\x1b[%d;%dm", color, T.hl_bg);
+
+                    abAppend(ab, buf, clen);
+                    current_color = color;
+                }
+            }
+
+            abAppend(ab, &c[j], 1);
         }
       }
-      abAppend(ab, "\x1b[39m", 5);
+      char clear_buf[32];
+      int clear_buf_len = snprintf(clear_buf, sizeof(clear_buf),
+                                  "\x1b[%dm", T.hl_bg);
+      abAppend(ab, clear_buf, clear_buf_len);
     }
 
     abAppend(ab, "\x1b[K", 3);
