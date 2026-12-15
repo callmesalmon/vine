@@ -1854,7 +1854,6 @@ int fg_color_from_config_opt(char *opt) {
     else if (!strcmp(opt, "b_blue")) return BRIGHT_BLUE;
     else if (!strcmp(opt, "b_purple")) return BRIGHT_PURPLE;
     else if (!strcmp(opt, "b_cyan")) return BRIGHT_CYAN;
-    else handleConfigError("colr");
 
     return -1;
 }
@@ -1876,7 +1875,6 @@ int bg_color_from_config_opt(char *opt) {
     else if (!strcmp(opt, "b_purple")) return BG_BRIGHT_PURPLE;
     else if (!strcmp(opt, "b_cyan")) return BG_BRIGHT_CYAN;
     else if (!strcmp(opt, "clear")) return BG_DEFAULT;
-    else handleConfigError("colr");
 
     return -1;
 }
