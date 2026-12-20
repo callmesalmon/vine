@@ -228,6 +228,13 @@ const struct editorTheme murphy_theme = {
     YELLOW, WHITE, BG_BLACK
 };
 
+const struct editorTheme sonokai_theme = {
+    GREY, RED, GREEN, BRIGHT_GREEN,
+    PURPLE, BLUE, WHITE,
+
+    GREY, WHITE, BG_DEFAULT
+};
+
 const struct editorTheme default_theme = {
     BRIGHT_BLUE, BRIGHT_CYAN, GREEN, BRIGHT_YELLOW,
     BRIGHT_RED, BLUE, WHITE,
@@ -1831,6 +1838,7 @@ struct themeKeyVal {
 struct themeKeyVal theme_lookup_table[] = {
     { "default", default_theme },
     { "kilo", kilo_theme },
+    { "sonokai", sonokai_theme },
     { "slate", slate_theme },
     { "evening", evening_theme },
     { "elflord", elflord_theme },
