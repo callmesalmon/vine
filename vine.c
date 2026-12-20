@@ -288,14 +288,14 @@ char *C_HL_extensions[] = { ".c", ".h", ".cpp", ".hpp",
 char *C_HL_keywords[] = {
     "break", "case", "continue", "default", "do", "else",  "for", "goto", "if", "return",
     "sizeof", "switch",  "while", "__asm__", "NULL", "alignas", "alignof", "and", "and_eq", "asm",
-    "bitand", "bitor", "compl", "const_cast", "delete", "dynamic_cast", "export", "false",
+    "bitand", "bitor", "compl", "const_cast", "delete", "dynamic_cast", "export", "false", "struct",
     "friend", "using", "new", "noexcept", "not", "not_eq", "nullptr", "operator", "or", "or_eq",
     "reinterpret_cast", "static_assert", "static_cast", "this", "throw", "true", "try", "typeid", 
     "xor", "xor_eq", "#define", "#include", "#if", "#ifdef", "#ifndef", "#endif", "#error",
     "#warning", "#pragma", "#undef",
 
     "int|", "long|", "double|", "float|", "char|", "unsigned|", "signed|", "void|", "short|", "auto|",
-    "bool|", "size_t|", "enum|", "extern|", "auto|", "register|", "static|", "struct|", "typedef|",
+    "bool|", "size_t|", "enum|", "extern|", "auto|", "register|", "static|", "typedef|",
     "union|", "volatile|", "class|", "constexpr|", "explicit|", "inline|", "mutable|", "namespace|",
     "private|", "protected|", "public|", "template|", "thread_local|", "typename|", "virtual|",
     "const|", NULL
