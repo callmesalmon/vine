@@ -1560,9 +1560,19 @@ void editorHandleCtrlC(char c) {
             char *cmd  = editorPrompt("CMD: %s", NULL);
             if (cmd == NULL) break;
 
+            disableRawMode();
+            editorCloseBuffer();
+
             int stat = system(cmd);
 
-            editorSetStatusMessage("%s", (!stat) ? "Success!" : "Failure...");
+            printf("Exit code: %d\n", stat);
+            printf("Press ENTER to continue...");
+
+            getchar();
+            
+            enableRawMode();
+            editorOpenBuffer();
+
             break;
         }
     }

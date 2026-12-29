@@ -55,8 +55,7 @@ You may delete the previous character using BACKSPACE, like usual, but you may a
 character using C-d. You may also use C-k do delete an entire line.
 
 6. COMMANDS
-You can run system commands with C-c C-s. Note that this only prints if command succeeded or not,
-and not the command output. You can also run VINE configuration commands (see section 7) using
+You can run system commands with C-c C-s. You can also run VINE configuration commands (see section 7) using
 C-c C-c.
 
 7. BASIC CONFIGURATION
