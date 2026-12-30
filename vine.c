@@ -57,10 +57,8 @@
 
 #define VINE_VERSION "1.2"
 
-#define HOME_DIR getpwuid(getuid())->pw_dir
-
-#define VINE_HELP_FILE strcat(HOME_DIR, "/.local/share/vine/help.txt")
-#define VINE_CONF_FILE strcat(HOME_DIR, "/.vinerc")
+#define VINE_HELP_FILE strcat(getpwuid(getuid())->pw_dir, "/.local/share/vine/help.txt")
+#define VINE_CONF_FILE strcat(getpwuid(getuid())->pw_dir, "/.vinerc")
 
 /* This mimics the Ctrl key by switching the
  * 3 upper bits of the key pressed to 0 */
