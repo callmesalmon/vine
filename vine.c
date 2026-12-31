@@ -1134,77 +1134,76 @@ void editorDrawRows(struct abuf *ab) {
 
         int filerow = y + E.rowoff;
         if (filerow >= E.numrows) {
-        if (E.numrows == 0 && y == E.screenrows / 3 + (int)(sizeof(welcome) / sizeof(welcome[0])) / 2) {
-            for (size_t i = 0; i < sizeof(welcome) / sizeof(welcome[0]); i++) {
-                editorDisplayCenteredText(welcome[i], strlen(welcome[i]), ab);
-                if (i != (sizeof(welcome) / sizeof(welcome[0])) - 1) abAppend(ab, "\r\n", 2);
-            }
-      } else {
-        if (show_empty_lines) abAppend(ab, "~", 1); 
-      }
-      } else {
-      char linenum[32];
-      int linenum_len = snprintf(linenum, sizeof(linenum), "%*d ", E.linenum_padding, filerow + 1);
-      if (linenum_len > E.linenum_padding + 1) {
-        linenum_len = E.linenum_padding + 1;
-      }
-
-
-      abAppend(ab, linenum, linenum_len);
-
-      int len = E.row[filerow].rsize - E.coloff;
-      if (len < 0) len = 0;
-      if (len > E.screencols - linenum_len) len = E.screencols - linenum_len;
-
-      char *c = &E.row[filerow].render[E.coloff];
-      unsigned char *hl = &E.row[filerow].hl[E.coloff];
-      int current_color = -1;
-      int j;
-      for (j = 0; j < len; j++) {
-        if (iscntrl(c[j])) {
-            char fg[16];
-            snprintf(fg, sizeof(fg), "\x1b[%dm", T.hl_nil);
-            abAppend(ab, fg, strlen(fg));
-
-            char sym = (c[j] <= 26) ? '@' + c[j] : '?';
-
-            abAppend(ab, "\x1b[7m", 4);
-            abAppend(ab, &sym, 1);
-            abAppend(ab, "\x1b[m", 3);
-
-            current_color = -1;
-        } else {
-            int color = editorSyntaxToColour(hl[j]);
-
-            if (hl[j] == HL_TODO) {
-                char todo_fmt[32];
-                int todo_len = snprintf(todo_fmt, sizeof(todo_fmt),
-                                        "\x1b[%d;%dm", BLACK, BG_YELLOW);
-                abAppend(ab, todo_fmt, todo_len);
+            if (E.numrows == 0 && y == E.screenrows / 3 + (int)(sizeof(welcome) / sizeof(welcome[0])) / 2) {
+                for (size_t i = 0; i < sizeof(welcome) / sizeof(welcome[0]); i++) {
+                    editorDisplayCenteredText(welcome[i], strlen(welcome[i]), ab);
+                    if (i != (sizeof(welcome) / sizeof(welcome[0])) - 1) abAppend(ab, "\r\n", 2);
+                }
             } else {
-                if (color != current_color || hl[j - 1] == HL_TODO) {
-                    char buf[32];
+                if (show_empty_lines) abAppend(ab, "~", 1); 
+            }
+        } else {
+            char linenum[32];
+            int linenum_len = snprintf(linenum, sizeof(linenum), "%*d ", E.linenum_padding, filerow + 1);
+            if (linenum_len > E.linenum_padding + 1) {
+                linenum_len = E.linenum_padding + 1;
+            }
 
-                    int clen = snprintf(buf, sizeof(buf),
-                                        "\x1b[%d;%dm", color, T.hl_bg);
+            abAppend(ab, linenum, linenum_len);
 
-                    abAppend(ab, buf, clen);
-                    current_color = color;
+            int len = E.row[filerow].rsize - E.coloff;
+            if (len < 0) len = 0;
+            if (len > E.screencols - linenum_len) len = E.screencols - linenum_len;
+
+            char *c = &E.row[filerow].render[E.coloff];
+            unsigned char *hl = &E.row[filerow].hl[E.coloff];
+            int current_color = -1;
+            int j;
+            for (j = 0; j < len; j++) {
+                if (iscntrl(c[j])) {
+                    char fg[16];
+                    snprintf(fg, sizeof(fg), "\x1b[%dm", T.hl_nil);
+                    abAppend(ab, fg, strlen(fg));
+
+                    char sym = (c[j] <= 26) ? '@' + c[j] : '?';
+
+                    abAppend(ab, "\x1b[7m", 4);
+                    abAppend(ab, &sym, 1);
+                    abAppend(ab, "\x1b[m", 3);
+
+                    current_color = -1;
+                } else {
+                    int color = editorSyntaxToColour(hl[j]);
+
+                    if (hl[j] == HL_TODO) {
+                        char todo_fmt[32];
+                        int todo_len = snprintf(todo_fmt, sizeof(todo_fmt),
+                                                "\x1b[%d;%dm", BLACK, BG_YELLOW);
+                        abAppend(ab, todo_fmt, todo_len);
+                    } else {
+                        if (color != current_color || hl[j - 1] == HL_TODO) {
+                            char buf[32];
+
+                            int clen = snprintf(buf, sizeof(buf),
+                                                "\x1b[%d;%dm", color, T.hl_bg);
+
+                            abAppend(ab, buf, clen);
+                            current_color = color;
+                        }
+                    }
+
+                    abAppend(ab, &c[j], 1);
                 }
             }
-
-            abAppend(ab, &c[j], 1);
+            char clear_buf[32];
+            int clear_buf_len = snprintf(clear_buf, sizeof(clear_buf),
+                                        "\x1b[%dm", T.hl_bg);
+            abAppend(ab, clear_buf, clear_buf_len);
         }
-      }
-      char clear_buf[32];
-      int clear_buf_len = snprintf(clear_buf, sizeof(clear_buf),
-                                  "\x1b[%dm", T.hl_bg);
-      abAppend(ab, clear_buf, clear_buf_len);
-    }
 
-    abAppend(ab, "\x1b[K", 3);
-    abAppend(ab, "\r\n", 2);
-  }
+        abAppend(ab, "\x1b[K", 3);
+        abAppend(ab, "\r\n", 2);
+    }
 }
 
 int is_readable(char *filename) {
