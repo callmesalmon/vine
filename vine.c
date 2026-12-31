@@ -1078,6 +1078,12 @@ void editorScroll() {
     }
 }
 
+void editorAppendColor(struct abuf *ab, int color_field) {
+    char color[16];
+    int color_len = snprintf(color, 16, "\x1b[%dm", color_field);
+    abAppend(ab, color, color_len);
+}
+
 // vinerc option
 static int show_empty_lines = 1;
 
@@ -1098,15 +1104,9 @@ void editorDisplayCenteredText(char text[], int text_len, struct abuf *ab) {
 
     while (padding--) abAppend(ab, " ", 1);
 
-    char text_fg_start[128];
-    int text_fg_start_len = snprintf(text_fg_start, sizeof(text_fg_start), "\x1b[%dm", T.hl_nil);
-
-    char text_fg_end[128];
-    int text_fg_end_len = snprintf(text_fg_end, sizeof(text_fg_end), "\x1b[%dm", T.hl_lnum);
-
-    abAppend(ab, text_fg_start, text_fg_start_len);
+    editorAppendColor(ab, T.hl_nil);
     abAppend(ab, text, text_len);
-    abAppend(ab, text_fg_end, text_fg_end_len);
+    editorAppendColor(ab, T.hl_lnum);
 
     while (rpadding--) abAppend(ab, " ", 1);
 }
@@ -1120,17 +1120,11 @@ char *welcome[] = {
     "Type <C-h> for a tutorial"
 };
 
-
 void editorDrawRows(struct abuf *ab) {
     int y;
     for (y = 0; y < E.screenrows; y++) {
-        char bg[16];
-        snprintf(bg, 16, "\x1b[%dm", T.hl_bg);
-        abAppend(ab, bg, strlen(bg));
-
-        char fg[16];
-        snprintf(fg, 16, "\x1b[%dm", T.hl_lnum);
-        abAppend(ab, fg, strlen(fg));
+        editorAppendColor(ab, T.hl_bg);
+        editorAppendColor(ab, T.hl_lnum);
 
         int filerow = y + E.rowoff;
         if (filerow >= E.numrows) {
@@ -1161,9 +1155,7 @@ void editorDrawRows(struct abuf *ab) {
             int j;
             for (j = 0; j < len; j++) {
                 if (iscntrl(c[j])) {
-                    char fg[16];
-                    snprintf(fg, sizeof(fg), "\x1b[%dm", T.hl_nil);
-                    abAppend(ab, fg, strlen(fg));
+                    editorAppendColor(ab, T.hl_nil);
 
                     char sym = (c[j] <= 26) ? '@' + c[j] : '?';
 
@@ -1218,9 +1210,7 @@ void editorDrawStatusBar(struct abuf *ab) {
     abAppend(ab, "\x1b[7m", 4);
     char status[80], rstatus[80];
 
-    char fg[16];
-    snprintf(fg, 16, "\x1b[%dm", T.hl_statbar);
-    abAppend(ab, fg, 5);
+    editorAppendColor(ab, T.hl_statbar);
 
     char *displayed_filename = E.filename;
 
@@ -1265,13 +1255,8 @@ void editorDrawStatusBar(struct abuf *ab) {
 void editorDrawMessageBar(struct abuf *ab) {
     abAppend(ab, "\x1b[K", 3);
         
-    char bg[16];
-    snprintf(bg, 16, "\x1b[%dm", T.hl_bg);
-    abAppend(ab, bg, strlen(bg));
-
-    char fg[16];
-    snprintf(fg, 16, "\x1b[%dm", T.hl_nil);
-    abAppend(ab, fg, strlen(fg));
+    editorAppendColor(ab, T.hl_bg);
+    editorAppendColor(ab, T.hl_nil);
 
     int msglen = strlen(E.statusmsg);
     if (msglen > E.screencols) msglen = E.screencols;
