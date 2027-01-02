@@ -250,7 +250,7 @@ const struct editorTheme light_theme = {
 const struct editorTheme quiet_theme = {
     GREY, WHITE, WHITE, WHITE,
     WHITE, WHITE, WHITE,
-    
+
     GREY, WHITE, BG_BLACK
 };
 
@@ -1088,7 +1088,7 @@ void editorAppendColor(struct abuf *ab, int color_field) {
 static int show_empty_lines = 1;
 
 // The original kilo only had one line of centered text so it didn't need
-// to worry about this. 
+// to worry about this.
 void editorDisplayCenteredText(char text[], int text_len, struct abuf *ab) {
     if (text_len > E.screencols) text_len = E.screencols;
 
@@ -1134,7 +1134,7 @@ void editorDrawRows(struct abuf *ab) {
                     if (i != (sizeof(welcome) / sizeof(welcome[0])) - 1) abAppend(ab, "\r\n", 2);
                 }
             } else {
-                if (show_empty_lines) abAppend(ab, "~", 1); 
+                if (show_empty_lines) abAppend(ab, "~", 1);
             }
         } else {
             char linenum[32];
@@ -1226,7 +1226,7 @@ void editorDrawStatusBar(struct abuf *ab) {
     }
 
     int percent_trough_file = (E.cy == 0 || E.numrows == 0) ? \
-        0 : round((double)((E.cy + 1) / (double)(E.numrows)) * 100.0); 
+        0 : round((double)((E.cy + 1) / (double)(E.numrows)) * 100.0);
 
     if (E.cy + 1 > E.numrows) percent_trough_file = 100;
 
@@ -1254,7 +1254,7 @@ void editorDrawStatusBar(struct abuf *ab) {
 
 void editorDrawMessageBar(struct abuf *ab) {
     abAppend(ab, "\x1b[K", 3);
-        
+
     editorAppendColor(ab, T.hl_bg);
     editorAppendColor(ab, T.hl_nil);
 
@@ -1269,33 +1269,33 @@ void editorDrawMessageBar(struct abuf *ab) {
 }
 
 void editorRefreshScreen() {
-  editorScroll();
+    editorScroll();
 
-  struct abuf ab = ABUF_INIT;
+    struct abuf ab = ABUF_INIT;
 
-  abAppend(&ab, "\x1b[?25l", 6);
-  abAppend(&ab, "\x1b[H", 3);
+    abAppend(&ab, "\x1b[?25l", 6);
+    abAppend(&ab, "\x1b[H", 3);
 
-  // We need to do this before editorDrawRows because if not
-  // then it would ALWAYS read the default E.linenum_padding.
-  int linenum_len = snprintf(NULL, 0, "%d", E.numrows);
-  if (linenum_len < E.linenum_padding) linenum_len = E.linenum_padding;
-  else if (linenum_len > E.linenum_padding) E.linenum_padding = linenum_len;
+    // We need to do this before editorDrawRows because if not
+    // then it would ALWAYS read the default E.linenum_padding.
+    int linenum_len = snprintf(NULL, 0, "%d", E.numrows);
+    if (linenum_len < E.linenum_padding) linenum_len = E.linenum_padding;
+    else if (linenum_len > E.linenum_padding) E.linenum_padding = linenum_len;
 
 
-  editorDrawRows(&ab);
-  editorDrawStatusBar(&ab);
-  editorDrawMessageBar(&ab);
+    editorDrawRows(&ab);
+    editorDrawStatusBar(&ab);
+    editorDrawMessageBar(&ab);
 
-  char buf[32];
-  snprintf(buf, sizeof(buf), "\x1b[%d;%dH", (E.cy - E.rowoff) + 1,
-                                            (E.rx - E.coloff) + linenum_len + 2);
-  abAppend(&ab, buf, strlen(buf));
+    char buf[32];
+    snprintf(buf, sizeof(buf), "\x1b[%d;%dH", (E.cy - E.rowoff) + 1,
+                                              (E.rx - E.coloff) + linenum_len + 2);
+    abAppend(&ab, buf, strlen(buf));
 
-  abAppend(&ab, "\x1b[?25h", 6);
+    abAppend(&ab, "\x1b[?25h", 6);
 
-  write(STDOUT_FILENO, ab.b, ab.len);
-  abFree(&ab);
+    write(STDOUT_FILENO, ab.b, ab.len);
+    abFree(&ab);
 }
 
 
@@ -1544,7 +1544,7 @@ void editorQuoteInsert() {
 void editorHandleCtrlC(char c) {
     switch (c) {
         case CTRL_KEY('c'): {
-            char *cmd = editorPrompt("CMD: %s", NULL); 
+            char *cmd = editorPrompt("CMD: %s", NULL);
             if (cmd == NULL) break;
 
             evalLine(cmd);
@@ -1563,7 +1563,7 @@ void editorHandleCtrlC(char c) {
             printf("Press ENTER to continue...");
 
             getchar();
-            
+
             enableRawMode();
             editorOpenBuffer();
 
@@ -1583,7 +1583,7 @@ void editorHandleCtrlX(char c) {
         write(STDOUT_FILENO, "\x1b[2J", 4);
         write(STDOUT_FILENO, "\x1b[0m", 4);
         write(STDOUT_FILENO, "\x1b[H", 3);
-        
+
         editorCloseBuffer();
 
         exit(0);
@@ -1667,7 +1667,7 @@ void editorProcessKeypress() {
             editorSetStatusMessage("Not a number!");
             return;
         }
-        
+
         if (atoi(line) > E.numrows) E.cy = E.numrows;
         else if (atoi(line) < 1) E.cy = 0;
         else E.cy = atoi(line) - 1;
@@ -1822,8 +1822,8 @@ void handleConfigError(char *emsg) {
         printf("%s\n", emsg);
         printf("Press ENTER to continue...");
 
-        getchar();    
-        
+        getchar();
+
         return;
     }
 
@@ -1903,7 +1903,7 @@ int *key_to_theme_field(char *key) {
     else if (!strcmp(key, "linenum")) return &T.hl_lnum;
     else if (!strcmp(key, "statusbar")) return &T.hl_statbar;
     else if (!strcmp(key, "bg")) return &T.hl_bg;
-    
+
     return NULL;
 }
 
@@ -1959,7 +1959,7 @@ int evalLine(char *line) {
         char *type = key + 5; // 5 is the strlen of 'colr-'
 
         int color = (!strcmp(type, "bg")) ? bg_color_from_config_opt(value) : fg_color_from_config_opt(value);
-        
+
         if (key_to_theme_field(type) == NULL) {
             handleConfigError("Invalid theme field!");
             return 1;
@@ -1968,7 +1968,7 @@ int evalLine(char *line) {
         if (color == -1) {
             handleConfigError("Invalid color!");
             return 1;
-        } 
+        }
 
         *key_to_theme_field(type) = color;
     } else handleConfigError("Unknown config opt!");
