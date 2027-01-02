@@ -91,6 +91,7 @@ The fields are:
 - colr-number
 - colr-string
 - colr-find
+- colr-trailingwhitespace
 - colr-default
 - colr-statusbar
 - colr-linenum

@@ -91,7 +91,8 @@ enum editorHighlight {
     HL_STRING,
     HL_NUMBER,
     HL_MATCH,
-    HL_TODO
+    HL_TODO,
+    HL_TRAILINGWHITESPACE
 };
 
 #define HL_HIGHLIGHT_NUMBERS (1<<0)
@@ -116,6 +117,7 @@ struct editorTheme {
     int hl_str;
     int hl_num;
     int hl_find;
+    int hl_trailingwhitespace;
     int hl_nil;
     int hl_lnum;
     int hl_statbar;
@@ -193,63 +195,63 @@ void initEditor(); // <--- Configures "E"
 
 const struct editorTheme kilo_theme = {
     CYAN, YELLOW, GREEN, PURPLE,
-    RED, BLUE, WHITE,
+    RED, BLUE, BG_BRIGHT_RED, WHITE,
 
     GREY, WHITE, BG_DEFAULT
 };
 
 const struct editorTheme slate_theme = {
     GREY, GREEN, BLUE, YELLOW,
-    YELLOW, CYAN, WHITE,
+    YELLOW, CYAN, BG_BLUE, WHITE,
 
     WHITE, WHITE, BG_DEFAULT
 };
 
 const struct editorTheme evening_theme = {
     BRIGHT_BLUE, BRIGHT_GREEN, BRIGHT_YELLOW, BRIGHT_RED,
-    BRIGHT_RED, BLUE, WHITE,
+    BRIGHT_RED, BLUE, BG_RED, WHITE,
 
     YELLOW, WHITE, BG_DEFAULT
 };
 
 const struct editorTheme elflord_theme = {
     BRIGHT_BLUE, WHITE, BRIGHT_GREEN, BRIGHT_PURPLE,
-    PURPLE, BLUE, CYAN,
+    PURPLE, BLUE, BG_RED, CYAN,
 
     YELLOW, WHITE, BG_BLACK
 };
 
 const struct editorTheme murphy_theme = {
     RED, YELLOW, GREY, WHITE,
-    WHITE, BLUE, BRIGHT_GREEN,
+    WHITE, BLUE, BG_RED, BRIGHT_GREEN,
 
     YELLOW, WHITE, BG_BLACK
 };
 
 const struct editorTheme sonokai_theme = {
     GREY, RED, GREEN, BRIGHT_GREEN,
-    PURPLE, BLUE, WHITE,
+    PURPLE, BLUE, BG_RED, WHITE,
 
     GREY, WHITE, BG_DEFAULT
 };
 
 const struct editorTheme default_theme = {
     BRIGHT_BLUE, BRIGHT_CYAN, GREEN, BRIGHT_YELLOW,
-    BRIGHT_RED, BLUE, WHITE,
+    BRIGHT_RED, BLUE, BG_RED, WHITE,
 
     GREY, WHITE, BG_DEFAULT
 };
 
 const struct editorTheme light_theme = {
     CYAN, BLUE, RED, GREEN,
-    GREEN, YELLOW, BLACK,
+    GREEN, YELLOW, BG_RED, BLACK,
 
     BLACK, BLACK, BG_WHITE
 };
 
 const struct editorTheme quiet_theme = {
     GREY, WHITE, WHITE, WHITE,
-    WHITE, WHITE, WHITE,
+    WHITE, YELLOW, BG_YELLOW, WHITE,
 
     GREY, WHITE, BG_BLACK
 };
@@ -667,6 +669,13 @@ void editorUpdateSyntax(erow *row) {
         i++;
     }
 
+    int j = row->rsize - 1;
+
+    while (j >= 0 && (row->render[j] == ' ' || row->render[j] == '\t')) {
+        row->hl[j] = HL_TRAILINGWHITESPACE;
+        j--;
+    }
+
     int changed = (row->hl_open_comment != in_comment);
     row->hl_open_comment = in_comment;
     if (changed && row->idx + 1 < E.numrows)
@@ -676,13 +685,13 @@ void editorUpdateSyntax(erow *row) {
 int editorSyntaxToColour(int hl) {
     switch (hl) {
     case HL_COMMENT:
-    case HL_MLCOMMENT: return T.hl_com;
-    case HL_KEYWORD1:  return T.hl_kw1;
-    case HL_KEYWORD2:  return T.hl_kw2;
-    case HL_STRING:    return T.hl_str;
-    case HL_NUMBER:    return T.hl_num;
-    case HL_MATCH:     return T.hl_find;
-    case HL_TODO:
+    case HL_MLCOMMENT:           return T.hl_com;
+    case HL_KEYWORD1:            return T.hl_kw1;
+    case HL_KEYWORD2:            return T.hl_kw2;
+    case HL_STRING:              return T.hl_str;
+    case HL_NUMBER:              return T.hl_num;
+    case HL_MATCH:               return T.hl_find;
+    case HL_TRAILINGWHITESPACE:  return T.hl_trailingwhitespace;
     default:           return T.hl_nil;
     }
 }
@@ -1168,10 +1177,10 @@ void editorDrawRows(struct abuf *ab) {
                     int color = editorSyntaxToColour(hl[j]);
 
                     if (hl[j] == HL_TODO) {
-                        char todo_fmt[32];
-                        int todo_len = snprintf(todo_fmt, sizeof(todo_fmt),
-                                                "\x1b[%d;%dm", BLACK, BG_YELLOW);
-                        abAppend(ab, todo_fmt, todo_len);
+                        editorAppendColor(ab, BLACK);
+                        editorAppendColor(ab, BG_YELLOW);
+                    } else if (hl[j] == HL_TRAILINGWHITESPACE) {
+                        editorAppendColor(ab, T.hl_trailingwhitespace);
                     } else {
                         if (color != current_color || hl[j - 1] == HL_TODO) {
                             char buf[32];
@@ -1899,6 +1908,7 @@ int *key_to_theme_field(char *key) {
     else if (!strcmp(key, "number")) return &T.hl_num;
     else if (!strcmp(key, "string")) return &T.hl_str;
     else if (!strcmp(key, "find")) return &T.hl_find;
+    else if (!strcmp(key, "trailingwhitespace")); return &T.hl_trailingwhitespace;
     else if (!strcmp(key, "default")) return &T.hl_nil;
     else if (!strcmp(key, "linenum")) return &T.hl_lnum;
     else if (!strcmp(key, "statusbar")) return &T.hl_statbar;
