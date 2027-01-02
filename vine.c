@@ -1908,7 +1908,7 @@ int *key_to_theme_field(char *key) {
     else if (!strcmp(key, "number")) return &T.hl_num;
     else if (!strcmp(key, "string")) return &T.hl_str;
     else if (!strcmp(key, "find")) return &T.hl_find;
-    else if (!strcmp(key, "trailingwhitespace")); return &T.hl_trailingwhitespace;
+    else if (!strcmp(key, "trailingwhitespace")) return &T.hl_trailingwhitespace;
     else if (!strcmp(key, "default")) return &T.hl_nil;
     else if (!strcmp(key, "linenum")) return &T.hl_lnum;
     else if (!strcmp(key, "statusbar")) return &T.hl_statbar;
